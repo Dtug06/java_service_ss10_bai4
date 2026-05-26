@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- ============================================================
+         PATTERN dùng chung: thời gian | level | thread | logger | message
+         ============================================================ -->
+    <property name="LOG_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
+
+    <!-- ============================================================
+         PROFILE: dev
+         - Log level: DEBUG
+         - Appender: Console only
+         ============================================================ -->
+    <springProfile name="dev">
+
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>${LOG_PATTERN}</pattern>
+            </encoder>
+        </appender>
+
+        <!-- Root logger: DEBUG cho toàn bộ ứng dụng -->
+        <root level="DEBUG">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+
+        <!-- Giảm noise từ framework xuống WARN -->
+        <logger name="org.springframework" level="WARN"/>
+        <logger name="org.hibernate.SQL" level="DEBUG"/>
+        <logger name="org.hibernate.type.descriptor.sql" level="TRACE"/>
+
+        <!-- Logger nghiệp vụ -->
+        <logger name="org.example.bai4" level="DEBUG"/>
+
+    </springProfile>
+
+    <!-- ============================================================
+         PROFILE: prod
+         - Log level: INFO
+         - Appender: File only (RollingFileAppender, max 100MB/file)
+         - Console bị TẮT hoàn toàn
+         ============================================================ -->
+    <springProfile name="prod">
+
+        <appender name="ROLLING_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <!-- File log hiện tại -->
+            <file>logs/application.log</file>
+
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <!-- Tên file khi rotate: application-2025-05-26.0.log.gz -->
+                <fileNamePattern>logs/application-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+                <!-- Giới hạn dung lượng tối đa mỗi file: 100MB -->
+                <maxFileSize>100MB</maxFileSize>
+                <!-- Giữ tối đa 30 ngày log -->
+                <maxHistory>30</maxHistory>
+                <!-- Tổng dung lượng tối đa toàn bộ log -->
+                <totalSizeCap>3GB</totalSizeCap>
+            </rollingPolicy>
+
+            <encoder>
+                <pattern>${LOG_PATTERN}</pattern>
+            </encoder>
+        </appender>
+
+        <!-- Root logger: INFO, chỉ ghi ra file -->
+        <root level="INFO">
+            <appender-ref ref="ROLLING_FILE"/>
+        </root>
+
+        <!-- Giảm noise từ framework -->
+        <logger name="org.springframework" level="WARN"/>
+        <logger name="org.hibernate" level="WARN"/>
+
+        <!-- Logger nghiệp vụ: INFO trở lên -->
+        <logger name="org.example.bai4" level="INFO"/>
+
+        <!-- Exception handler luôn ghi đủ WARN và ERROR -->
+        <logger name="org.example.bai4.exception" level="WARN"/>
+
+    </springProfile>
+
+</configuration>
